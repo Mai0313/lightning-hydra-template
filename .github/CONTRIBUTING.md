@@ -1,6 +1,6 @@
 # Contributing Guide
 
-Thank you for your interest in contributing to this Python project. This document describes how to set up the development environment, the conventions used by the project, and the workflow expected for issues and pull requests.
+Thank you for your interest in contributing to `lightning-hydra-template`. This document describes how to set up the development environment, the conventions used by the project, and the workflow expected for issues and pull requests.
 
 ## Table of Contents
 
@@ -44,29 +44,33 @@ Before opening a new issue:
 Please include:
 
 - A clear, descriptive title
-- The Python version, OS, and project version or commit
-- Minimal reproduction steps and a code snippet when applicable
+- The Python version, OS, GPU/driver version (if applicable), and project version or commit
+- Minimal reproduction steps and a code snippet or Hydra override when applicable
 - Expected vs. actual behavior
 - Full stack traces, logs, or screenshots
 
 ## Development Setup
 
-This project uses [`uv`](https://docs.astral.sh/uv/) for Python and dependency management.
+This project uses [`uv`](https://docs.astral.sh/uv/) for Python and dependency management, with mutually exclusive `cpu` and `cu132` extras for PyTorch wheels.
 
 ```bash
 # Install uv (one-time setup)
 make uv-install
 
 # Clone your fork
-git clone https://github.com/<your-username>/<repo>.git
-cd <repo>
+git clone https://github.com/<your-username>/lightning-hydra-template.git
+cd lightning-hydra-template
 
-# Install dependencies and create the virtual environment
-uv sync
+# Install all dependency groups with CPU PyTorch wheels (or use --extra cu132 on CUDA GPUs)
+uv sync --extra cpu --all-groups
+# uv sync --extra cu132 --all-groups
 
 # Install pre-commit hooks
-uv run pre-commit install
+uvx pre-commit install
 ```
+
+> [!WARNING]
+> Always pass `--no-sync` (or the matching `--extra cpu` / `--extra cu132`) when calling `uv run`, or activate `.venv` first. Plain `uv run` without an extra re-syncs `.venv` to PyPI defaults and overwrites the chosen PyTorch wheel variant.
 
 Supported Python versions are declared in `pyproject.toml`. Use `uv` to manage interpreters when needed:
 
@@ -79,19 +83,21 @@ uv python install 3.12
 Common tasks are exposed via the `Makefile`. Run `make help` to list all targets. Frequently used ones:
 
 ```bash
-make fmt       # Run pre-commit hooks (ruff, mdformat, codespell, ty, ...)
-make test      # Run the test suite
-make gen-docs  # Generate documentation
-make clean     # Remove caches and build artifacts
+make sync-cpu   # Sync all dependency groups with CPU PyTorch wheels
+make sync-cuda  # Sync all dependency groups with CUDA 13.2 PyTorch wheels
+make fmt        # Run pre-commit hooks (ruff, mdformat, codespell, ty, ...)
+make test       # Run the test suite
+make gen-docs   # Generate documentation
+make clean      # Remove caches and build artifacts
 ```
 
-Always run `make fmt` and `make test` before opening a pull request.
+Always run `uvx pre-commit run -a` (or `make fmt`) and `uv run --no-sync pytest` (or `make test`) before opening a pull request.
 
-Add dependencies with `uv add <pkg>`, or `uv add --dev <pkg>` for development-only ones. The optional dependency groups are declared under `[dependency-groups]` in `pyproject.toml`; install one with `uv sync --group <name>`. Shortcut tasks are defined under `[tool.poe.tasks]` and run with `uv run poe <task>`.
+Add dependencies with `uv add <pkg>`, or `uv add --dev <pkg>` for development-only ones. The optional dependency groups are declared under `[dependency-groups]` in `pyproject.toml`; install one with `uv sync --extra cpu --group <name>`. Shortcut tasks are defined under `[tool.poe.tasks]` and run with `uv run --no-sync poe <task>`.
 
 ## Local Services
 
-`docker-compose.yaml` defines optional local databases and an example `app` service that runs the CLI. Copy `.env.example` to `.env` to set their ports and credentials, then start only what you need:
+`docker-compose.yaml` defines optional local services. Copy `.env.example` to `.env` to set their ports and credentials, then start only what you need:
 
 ```bash
 docker compose up -d redis postgresql
@@ -107,10 +113,10 @@ docker compose up -d app
 Useful commands:
 
 ```bash
-uv run pytest                       # Run all tests
-uv run pytest tests/test_foo.py     # Run a single file
-uv run pytest -k "expression"       # Run tests matching an expression
-uv run pytest --cov                 # Run with coverage
+uv run --no-sync pytest                       # Run all tests
+uv run --no-sync pytest tests/test_train.py   # Run a single file
+uv run --no-sync pytest -k "expression"       # Run tests matching an expression
+uv run --no-sync pytest --cov                 # Run with coverage
 ```
 
 Add tests for every behavioral change. Bug fixes should include a regression test.
@@ -120,12 +126,12 @@ Add tests for every behavioral change. Bug fixes should include a regression tes
 Documentation uses **Zensical** with `mkdocstrings` and lives under `docs/`. To preview locally:
 
 ```bash
-uv sync --group docs
+uv sync --extra cpu --group docs
 make gen-docs
-uv run zensical serve  # http://0.0.0.0:9987
+uv run --no-sync zensical serve  # http://0.0.0.0:9987
 ```
 
-`make gen-docs` deletes and rebuilds `docs/` from the READMEs and the docstrings under `src/` and `scripts/`, so edit those rather than the files under `docs/`. `uv run ./scripts/gen_docs.py --help` lists the generator's options.
+`make gen-docs` deletes and rebuilds `docs/` from the READMEs and the docstrings under `src/` and `scripts/`, so edit those rather than the files under `docs/`. `uv run --no-sync ./scripts/gen_docs.py --help` lists the generator's options.
 
 Update README, docstrings, and examples when changing public behavior. Documentation contributions are first-class and very welcome.
 
@@ -171,7 +177,7 @@ Append `!` after the type or include `BREAKING CHANGE:` in the footer to indicat
 ## Pull Request Process
 
 1. Ensure your branch is up to date with the target branch.
-2. Run `make fmt` and `make test` locally; both must pass.
+2. Run `uvx pre-commit run -a` (`make fmt`) and `uv run --no-sync pytest` (`make test`) locally; both must pass.
 3. Ensure CI checks pass on the pull request.
 4. Use a descriptive title following the commit convention; it is validated by **semantic-pull-request**.
 5. Fill out the pull request template, including motivation, summary, and testing notes.
@@ -189,7 +195,7 @@ Workflows live in `.github/workflows/`, and each file states its own triggers. S
 - GitHub Pages with "GitHub Actions" as the source, to deploy the docs site (Settings → Pages)
 - Workflow permissions set to "Read and write", to push images to GHCR (Settings → Actions → General)
 
-To release, push a `v*` tag. CI builds the executables and the Python package, uploads them to a GitHub Release, and publishes to PyPI when `UV_PUBLISH_TOKEN` is set. To build or publish by hand:
+To release, push a `v*` tag. CI builds the Python sdist and wheel packages (without PyInstaller binaries), uploads them to a GitHub Release, and publishes to PyPI when `UV_PUBLISH_TOKEN` is set. To build or publish by hand:
 
 ```bash
 uv build                         # wheel and sdist into dist/
@@ -205,7 +211,7 @@ UV_PUBLISH_TOKEN=... uv publish
 ## Coding Standards
 
 - **Formatting and linting**: handled by `ruff` (configured in `pyproject.toml`)
-- **Typing**: `ty` with strict rules, running against the project environment so first-party imports resolve; new code should be type-annotated
+- **Typing**: `ty` with strict rules, running against the project environment via `uv run --isolated --frozen --extra cpu --all-groups ty check` in pre-commit so first-party imports resolve; new code should be type-annotated
 - **Spelling**: enforced by `codespell` via pre-commit
 - **Notebooks**: stripped of outputs by `nbstripout`
 
@@ -213,7 +219,7 @@ Prefer clarity over cleverness, and avoid unrelated refactors in feature or fix 
 
 ## Security Reports
 
-Please **do not** report security vulnerabilities through public issues. Refer to the [security policy](https://github.com/Mai0313/repo_template/security/policy) for the responsible disclosure process.
+Please **do not** report security vulnerabilities through public issues. Refer to the [security policy](https://github.com/Mai0313/lightning-hydra-template/security/policy) for the responsible disclosure process.
 
 ## Licensing
 

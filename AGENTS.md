@@ -1,24 +1,23 @@
 # Initializing a Project from This Template
 
-This repository is a starting point, not an application to extend under the `repo_template` identity. Treat the first substantial change as project initialization: establish the new project's identity, keep the pieces that serve it, and replace the demonstration code with an intentional baseline before implementing product features.
+This repository is a starting point, not an application to extend under the `lightning-hydra-template` identity. Treat the first substantial change as project initialization: establish the new project's identity, keep the pieces that serve it, and replace the bundled MNIST example with an intentional baseline before implementing product features.
 
-The current scaffold is a Python package template. Do not silently assume that every new project should remain a Python CLI, but do not begin a partial migration to another language or framework either. First determine whether the requested project is:
+The current scaffold is a PyTorch Lightning + Hydra Python package template managed with `uv`. First determine whether the requested project is:
 
-- a distributable Python library or CLI;
-- a Python service, worker, or application that benefits from this package layout;
-- a project that only needs selected operational conventions from this template; or
+- a PyTorch Lightning + Hydra training and evaluation project that uses this layout directly;
+- a Python library, service, or CLI that benefits from this package layout and toolchain without the Lightning/Hydra training stack; or
 - a project for which this template is unsuitable.
 
 If Python remains appropriate, preserve the `src/` layout and adapt the existing toolchain. If another stack is chosen, make an explicit replacement plan for packaging, tests, formatting, dependency management, containerization, documentation, and CI before removing Python-specific files. Never leave a new repository half configured for two unrelated stacks.
 
 ## Initialization order
 
-Complete the following phases in order. Do not add product features while template names, ownership, release targets, and executable examples still describe `repo_template`.
+Complete the following phases in order. Do not add product features while template names, ownership, release targets, and executable examples still describe `lightning-hydra-template`.
 
-1. Establish the project brief: intended users, delivery form, supported platforms, runtime requirements, public API or CLI surface, persistence or external services, and release destination.
+1. Establish the project brief: intended users, target ML task or delivery form, supported platforms and accelerators, runtime requirements, CLI surface, persistence or external services, and release destination.
 2. Choose the project identity and record the values below before bulk renaming.
 3. Inventory every template placeholder and rename or replace each occurrence coherently.
-4. Turn the example package, command, and test into the smallest meaningful project baseline.
+4. Replace the MNIST example (`src/lightning_hydra_template/`, `configs/`, and `tests/`) with the smallest meaningful project baseline.
 5. Adapt the existing checks, deployment paths, and documentation to that baseline.
 6. Run the relevant local verification, then remove only scaffolding whose replacement is working and no longer needed.
 
@@ -28,26 +27,34 @@ Do not use a blind repository-wide replacement for display names, package identi
 
 Decide and keep a short mapping for these distinct values:
 
-| Purpose           | Current template value                     | Where it matters                                             |
-| ----------------- | ------------------------------------------ | ------------------------------------------------------------ |
-| GitHub repository | `Mai0313/repo_template`                    | README badge links, GitHub Pages, Actions, release links     |
-| Distribution name | `repo_template`                            | `[project].name`, build and publish artifacts                |
-| Import package    | `repo_template`                            | `src/repo_template/`, imports, Hatch package settings, tests |
-| Display name      | `RepoTemplate` / `Python Project Template` | README titles and `mkdocs.yml`                               |
-| Console commands  | `repo_template` and `cli`                  | `[project.scripts]`, examples, Docker and release artifacts  |
-| Owner and author  | `Mai0313`, `Wei`, `mai@mai0313.com`        | `CODEOWNERS`, package metadata, docs, image labels           |
-| Hosting URLs      | `mai0313.github.io/repo_template`          | package URLs, MkDocs, README links                           |
+| Purpose           | Current template value                       | Where it matters                                                                                     |
+| ----------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| GitHub repository | `Mai0313/lightning-hydra-template`           | README badge links, GitHub Pages, Actions, release links                                             |
+| Distribution name | `lightning-hydra-template`                   | `[project].name`, build and publish artifacts                                                        |
+| Import package    | `lightning_hydra_template`                   | `src/lightning_hydra_template/`, imports, `configs/` `_target_` paths, Hatch package settings, tests |
+| Display name      | `Lightning Hydra Template`                   | README titles and `mkdocs.yml`                                                                       |
+| Console commands  | `train` and `evaluate`                       | `[project.scripts]`, examples, Docker and Poe tasks                                                  |
+| Owner and author  | `Mai0313`, `Wei`, `mai@mai0313.com`          | `CODEOWNERS`, package metadata, docs, image labels                                                   |
+| Hosting URLs      | `mai0313.github.io/lightning-hydra-template` | package URLs, MkDocs, README links                                                                   |
 
-Search the tracked repository, including hidden configuration, for `repo_template`, `RepoTemplate`, `Mai0313`, `mai0313.github.io`, `Wei`, and `mai@mai0313.com`. Inspect each match before editing it. Also search for the old repository URL after the first pass, because badges, release configuration, and documentation commonly use the full value rather than a short placeholder.
+Search the tracked repository, including hidden configuration and `configs/`, for `lightning-hydra-template`, `lightning_hydra_template`, `Lightning Hydra Template`, `Mai0313`, `mai0313.github.io`, `Wei`, and `mai@mai0313.com`. Inspect each match before editing it. Also search for the old repository URL after the first pass, because badges, release configuration, and documentation commonly use the full value rather than a short placeholder.
 
-For a Python project, choose a valid distribution name and a valid import name separately when needed. Hyphens may be suitable for a distribution but cannot be used in an import package. Rename `src/repo_template/`, update all first-party imports and tests, and then update all related fields in `pyproject.toml` together:
+Choose a valid distribution name and a valid import name separately when needed. Hyphens work for a distribution name (`lightning-hydra-template`) but cannot be used in an import package (`lightning_hydra_template`). Rename `src/lightning_hydra_template/`, update all first-party imports, tests, and Hydra `_target_` paths under `configs/`, and update all related fields in `pyproject.toml` together:
 
-- `[project]` metadata, `requires-python`, dependencies, and URLs;
-- `[project.scripts]` only if the project actually has a CLI. An operator tool with a `main()` and arguments lives inside the import package and gets an entry there, so it runs as `uv run <command>`; an entry cannot reach `scripts/`, which the wheel does not package. An edit-and-run development script stays in `scripts/` and runs with `uv run python -m scripts.<name>`;
+- `[project]` metadata, `requires-python`, dependencies, optional dependencies (`cpu` / `cu132`), and URLs;
+- `[project.scripts]` (`train`, `evaluate`, or your chosen operator entry points). An operator tool with a `main()` and arguments lives inside the import package and gets an entry there, so it runs as `uv run --no-sync <command>`; an entry cannot reach `scripts/`, which the wheel does not package. An edit-and-run development script stays in `scripts/` and runs with `uv run --no-sync python -m scripts.<name>`;
 - Hatch build include and wheel package paths;
-- Poe tasks that point at `src/repo_template/cli.py`.
+- Poe tasks that invoke `train` or `evaluate`.
 
-The release workflow currently derives its executable path and artifact name from the GitHub repository name. Either deliberately keep the repository name, import package, and executable aligned, or modify that workflow so it uses the chosen command explicitly. Do not assume those identities will remain interchangeable.
+## Deliberate template settings
+
+Preserve these intentional overrides during repository maintenance and template-sync sweeps unless the user explicitly asks to change them:
+
+- **GitHub repository `is_template: true`**: this repository is a GitHub template, intentionally overriding `gh-repo-settings`'s default `is_template: false`.
+- **Mutually exclusive `cpu` / `cu132` extras and pre-commit hooks**: `pyproject.toml` declares mutually exclusive `[project.optional-dependencies]` (`cpu` and `cu132`) with `[tool.uv] conflicts`. Because of this:
+    - `.pre-commit-config.yaml` intentionally omits `uv-sync`, so `post-checkout` / `post-merge` hooks do not silently overwrite a developer's `--extra cu132` environment with default PyPI wheels.
+    - `.pre-commit-config.yaml` runs `ty` via a local `uv run --isolated --frozen --extra cpu --all-groups ty check` hook, working around `uv workspace metadata` failing on conflicting extras.
+- **Package-only releases in `build_release.yml`**: `build_release.yml` builds and publishes Python sdist/wheel artifacts without PyInstaller binaries (PyTorch + CUDA binaries are not suitable for PyInstaller single-file bundles).
 
 ## Preserve documentation and repository signals
 
@@ -63,27 +70,27 @@ Keep the existing GitHub Actions during initialization and modify them to the ne
 
 Review each existing workflow against the project brief:
 
-| Workflow                                                            | Initial review question                                                                                                        |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `test.yml`                                                          | Do the Python versions, coverage threshold, test paths, and Markdown-only trigger exclusion match supported runtimes and risk? |
-| `code-quality-check.yml`                                            | Does the selected formatter, linter, type checker, and pre-commit suite fit the codebase?                                      |
-| `code_scan.yml`                                                     | Which security scanners and CodeQL language configuration apply to the actual code?                                            |
-| `deploy.yml`                                                        | Is GitHub Pages the chosen documentation host, and are its permissions and site settings enabled?                              |
-| `build_image.yml`                                                   | Is there a production image, a valid Docker target, and an intended GHCR publishing policy?                                    |
-| `build_release.yml`                                                 | Is a PyInstaller binary required on all six target platforms, alongside a Python package release?                              |
-| `release_drafter.yml`                                               | Does tag and draft-release behavior match the release policy?                                                                  |
-| `auto_labeler.yml`, `semantic-pull-request.yml`                     | Do labels, branches, and Conventional Commit rules match the collaboration model?                                              |
-| `auto_review_merge.yml`, `pre-commit-updater.yml`, `dependabot.yml` | Is unattended dependency approval, merge, or update acceptable for the new repository?                                         |
+| Workflow                                                            | Initial review question                                                                                                                             |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `test.yml`                                                          | Do the Python versions, `--extra cpu` setup, coverage threshold, test paths, and Markdown-only trigger exclusion match supported runtimes and risk? |
+| `code-quality-check.yml`                                            | Does the selected formatter, linter, type checker, and pre-commit suite fit the codebase?                                                           |
+| `code_scan.yml`                                                     | Which security scanners and CodeQL language configuration apply to the actual code?                                                                 |
+| `deploy.yml`                                                        | Is GitHub Pages the chosen documentation host, and are its permissions and site settings enabled?                                                   |
+| `build_image.yml`                                                   | Is there a production image, a valid Docker target, and an intended GHCR publishing policy?                                                         |
+| `build_release.yml`                                                 | Does Python package building and PyPI/GitHub Release publishing match the release policy?                                                           |
+| `release_drafter.yml`                                               | Does tag and draft-release behavior match the release policy?                                                                                       |
+| `auto_labeler.yml`, `semantic-pull-request.yml`                     | Do labels, branches, and Conventional Commit rules match the collaboration model?                                                                   |
+| `auto_review_merge.yml`, `pre-commit-updater.yml`, `dependabot.yml` | Is unattended dependency approval, merge, or update acceptable for the new repository?                                                              |
 
-Adapt dependent configuration together: `.github/labeler.yml`, `.github/cliff.toml`, issue templates, `CODEOWNERS`, Dependabot ecosystems, and the CI descriptions in `.github/CONTRIBUTING.md`. The current labeler includes Python, TypeScript, and JavaScript globs; refine it only after the selected stack is known. The current workflows use broad `write-all` permissions. Replace these with the minimum permissions required by each retained workflow when the required publishing and automation behavior is clear.
+Adapt dependent configuration together: `.github/labeler.yml`, `.github/cliff.toml`, issue templates, `CODEOWNERS`, Dependabot ecosystems, and the CI descriptions in `.github/CONTRIBUTING.md`. The current labeler includes Python, TypeScript, and JavaScript globs; refine it only after the selected stack is known. Replace broad workflow permissions with the minimum permissions required by each retained workflow when the required publishing and automation behavior is clear.
 
 Never put credentials in `.env.example`, source control, workflow files, or image labels. Define non-secret variable names and document where real secrets belong. Before enabling package publication, GHCR pushes, Pages deployment, release creation, or auto-merge, verify repository settings, token scopes, protected branches, and the required secrets outside the codebase.
 
-## Python baseline, when retained
+## Python and ML baseline
 
-This template uses `uv`, Hatchling, Ruff, ty, pytest, pre-commit, Zensical, and optional Poe tasks. Keep that integrated path intact until a deliberate alternative has been selected and tested. Use `uv sync` and `uv run`; update `pyproject.toml` and regenerate `uv.lock` through `uv` when dependencies change.
+This template uses `uv`, Hatchling, Ruff, ty, pytest, pre-commit, Zensical, PyTorch Lightning, and Hydra. Keep that integrated path intact until a deliberate alternative has been selected and tested. Sync with `uv sync --extra cpu --all-groups` (or `--extra cu132 --all-groups`) and pass `--no-sync` (or the matching `--extra`) to `uv run`; update `pyproject.toml` and regenerate `uv.lock` through `uv` when dependencies change.
 
-The example `src/repo_template/cli.py` and `tests/test_hello.py` prove packaging and test discovery only. Replace them with behavior that represents the new project. If the project has no CLI, remove the example console scripts only after removing or replacing every command, Docker, documentation, and release reference that invokes them. If it is a library, create a small import-level test and a representative public API instead of preserving a greeting command as dead scaffolding.
+The bundled MNIST `LightningDataModule`, `LightningModule`, Hydra configs, and tests prove training, evaluation, and Hydra composition end to end. When extending to a custom task (for example, object detection with a custom `Dataset` and variable-size target `collate_fn` in `data/components/`, pure `nn.Module` backbone/head in `models/components/`, `torchmetrics` mAP logging and `torch.onnx.export` / `to_onnx` in `models/`, and matching `configs/data/`, `configs/model/`, `configs/experiment/` YAML files), add it directly into the existing layout without restructuring.
 
 Keep tests under `tests/` and prefer a structure that mirrors the source package. Preserve the coverage gate only when it reflects a meaningful test suite; adjust it intentionally rather than gaming it with exclusions or empty tests. Align `requires-python`, `.python-version`, the test matrix, Docker base image, and devcontainer image before declaring a supported Python version.
 
@@ -100,13 +107,14 @@ Decide which runtime services the project needs, then revise the Compose service
 After the identity and minimal baseline are in place, verify the paths that the new project keeps:
 
 ```bash
-uv sync
-uv run pre-commit run -a
-uv run pytest
+uv sync --extra cpu --all-groups
+uvx pre-commit run -a
+uv run --no-sync pytest
+uv run --no-sync train trainer=cpu +trainer.fast_dev_run=true
 uv build
 ```
 
-Run `make gen-docs` and `uv run zensical build` when retaining documentation, and build or exercise containers when retaining Docker support. Verify workflow YAML and inspect Actions configuration before relying on deployment or publication. Run the new command with `uv run <chosen-command>` only if the project intentionally exposes a CLI.
+Run `make gen-docs` and `uv run --no-sync zensical build` when retaining documentation, and build or exercise containers when retaining Docker support. Verify workflow YAML and inspect Actions configuration before relying on deployment or publication.
 
 Before considering initialization complete, inspect `git diff` and search again for template identifiers. Ensure that references left behind are either intentional provenance or have been renamed. Confirm that the README badges still exist and point to the new project where applicable.
 
