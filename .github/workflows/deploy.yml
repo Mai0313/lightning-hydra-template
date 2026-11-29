@@ -31,9 +31,9 @@ jobs:
 
       - name: Deploy docs
         run: |
-          uv sync --group docs
-          uv run make gen-docs
-          uv run zensical build
+          uv sync --extra cpu --group docs
+          uv run --no-sync make gen-docs
+          uv run --no-sync zensical build
 
       - name: Setup Pages
         uses: actions/configure-pages@v6

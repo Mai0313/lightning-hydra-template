@@ -14,11 +14,17 @@ uv-install:  ## Install uv on your system
 	@echo 'export PATH="$$HOME/.local/bin:$$PATH"' >> ~/.bashrc
 	@echo 'Installed uv, please re-open your bash terminal or zsh terminal.'
 
+sync-cpu: ## Sync environment with CPU PyTorch
+	uv sync --extra cpu --all-groups
+
+sync-cuda: ## Sync environment with CUDA 13.2 PyTorch
+	uv sync --extra cu132 --all-groups
+
 fmt: ## Run pre-commit hooks
-	uv run pre-commit run -a
+	uvx pre-commit run -a
 
 test: ## Run all tests
-	uv run pytest
+	uv run --no-sync pytest
 
 submodule-init: ## Install and update all submodules
 	git submodule update --recursive --init
@@ -47,6 +53,6 @@ gen-docs:  ## Generate documentation
 		-e 's|](README\.zh-TW\.md)|](../zh-TW/index.md)|g' \
 		-e 's|](README\.zh-CN\.md)|](index.md)|g' \
 		./docs/zh-CN/index.md
-	uv run ./scripts/gen_docs.py --source ./src --output ./docs/Reference gen_docs
-	uv run ./scripts/gen_docs.py --source ./scripts --output ./docs/Scripts gen_docs
-	uv run ./scripts/gen_docs.py build_nav
+	uv run --no-sync python ./scripts/gen_docs.py --source ./src --output ./docs/Reference gen_docs
+	uv run --no-sync python ./scripts/gen_docs.py --source ./scripts --output ./docs/Scripts gen_docs
+	uv run --no-sync python ./scripts/gen_docs.py build_nav

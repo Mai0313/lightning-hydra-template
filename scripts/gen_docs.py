@@ -20,10 +20,10 @@ from functools import cached_property
 import anyio
 import nbformat
 from pydantic import Field, BaseModel, ConfigDict, computed_field
-from nbconvert import MarkdownExporter
 from rich.console import Console
 from rich.progress import TaskID, Progress
 from nbconvert.preprocessors import ExecutePreprocessor
+from nbconvert.exporters.markdown import MarkdownExporter
 
 console = Console()
 

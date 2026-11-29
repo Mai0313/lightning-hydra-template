@@ -1,91 +1,107 @@
 <div align="center" markdown="1">
 
-# Python 專案模板
+# Lightning Hydra Template
 
-[![PyPI version](https://img.shields.io/pypi/v/swebenchv2.svg)](https://pypi.org/project/swebenchv2/) [![python](https://img.shields.io/badge/-Python_%7C_3.12%7C_3.13%7C_3.14-blue?logo=python&logoColor=white)](https://www.python.org/downloads/source/) [![uv](https://img.shields.io/badge/-uv_dependency_management-2C5F2D?logo=python&logoColor=white)](https://docs.astral.sh/uv/) [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff) [![ty](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ty/main/assets/badge/v0.json)](https://github.com/astral-sh/ty) [![Pydantic v2](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/pydantic/pydantic/main/docs/badge/v2.json)](https://docs.pydantic.dev/latest/contributing/#badges) [![tests](https://github.com/Mai0313/repo_template/actions/workflows/test.yml/badge.svg)](https://github.com/Mai0313/repo_template/actions/workflows/test.yml) [![code-quality](https://github.com/Mai0313/repo_template/actions/workflows/code-quality-check.yml/badge.svg)](https://github.com/Mai0313/repo_template/actions/workflows/code-quality-check.yml) [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/Mai0313/repo_template) [![license](https://img.shields.io/badge/License-MIT-green.svg?labelColor=gray)](https://github.com/Mai0313/repo_template/tree/main?tab=License-1-ov-file) [![PRs](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/Mai0313/repo_template/pulls) [![contributors](https://img.shields.io/github/contributors/Mai0313/repo_template.svg)](https://github.com/Mai0313/repo_template/graphs/contributors)
+[![PyPI version](https://img.shields.io/pypi/v/lightning-hydra-template.svg)](https://pypi.org/project/lightning-hydra-template/) [![python](https://img.shields.io/badge/-Python_%7C_3.12%7C_3.13%7C_3.14-blue?logo=python&logoColor=white)](https://www.python.org/downloads/source/) [![uv](https://img.shields.io/badge/-uv_dependency_management-2C5F2D?logo=python&logoColor=white)](https://docs.astral.sh/uv/) [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff) [![ty](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ty/main/assets/badge/v0.json)](https://github.com/astral-sh/ty) [![Pydantic v2](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/pydantic/pydantic/main/docs/badge/v2.json)](https://docs.pydantic.dev/latest/contributing/#badges) [![tests](https://github.com/Mai0313/lightning-hydra-template/actions/workflows/test.yml/badge.svg)](https://github.com/Mai0313/lightning-hydra-template/actions/workflows/test.yml) [![code-quality](https://github.com/Mai0313/lightning-hydra-template/actions/workflows/code-quality-check.yml/badge.svg)](https://github.com/Mai0313/lightning-hydra-template/actions/workflows/code-quality-check.yml) [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/Mai0313/lightning-hydra-template) [![license](https://img.shields.io/badge/License-MIT-green.svg?labelColor=gray)](https://github.com/Mai0313/lightning-hydra-template/tree/main?tab=License-1-ov-file) [![PRs](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/Mai0313/lightning-hydra-template/pulls) [![contributors](https://img.shields.io/github/contributors/Mai0313/lightning-hydra-template.svg)](https://github.com/Mai0313/lightning-hydra-template/graphs/contributors)
 
 </div>
 
-🚀 幫助 Python 開發者「快速建立新專案」的模板。內建現代化套件管理、工具鏈、Docker 與完整 CI/CD 工作流程。
+以 `uv` 管理的通用 PyTorch Lightning + Hydra 深度學習專案模板，結合 [Mai0313/repo_template](https://github.com/Mai0313/repo_template) 的開發工具鏈與 CI 基礎，以及 [ashleve/lightning-hydra-template](https://github.com/ashleve/lightning-hydra-template) 的訓練架構與可執行的 MNIST 範例。
 
-> **重要提示**：這是一個模板倉庫。請勿直接在此倉庫上開發。應點擊下方按鈕建立您自己的專案，並依照設定說明操作。
-
-點擊 [使用此模板](https://github.com/Mai0313/repo_template/generate) 後即可開始。
+> [!IMPORTANT]
+> 這是一個模板倉庫。請點擊 [使用此模板](https://github.com/Mai0313/lightning-hydra-template/generate) 建立您自己的倉庫，而非直接在此倉庫開發。
 
 其他語言: [English](README.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md)
 
-## ✨ 重點特色
+## 從模板建立新專案
 
-- 現代 `src/` 佈局 + 全面型別註解
-- `uv` 超快依賴管理
-- pre-commit 套件鏈：ruff、mdformat（含多插件）、codespell、nbstripout、ty、uv hooks
-- 型別嚴謹：ty 嚴格規則，直接針對專案實際環境檢查
-- pytest + coverage + xdist；PR 覆蓋率摘要留言
-    - 覆蓋率門檻 80%，HTML/XML 報告輸出至 `.github/`
-- Zensical + mkdocstrings（繼承圖）、markdown-exec、MathJax
-    - 開發伺服器 `0.0.0.0:9987`；雙語文件腳手架
-- 文件生成腳本：支援 class/檔案兩種模式、可選執行 notebook、可併發、保留目錄結構
-    - 使用 anyio 非同步處理與 rich 進度條
-- 打包：`uv build`、git-cliff 產 changelog
-- CI 自動版本：以 `dunamai` 從 git 產 PEP 440 版本
-- Dockerfile 多階段（內含 uv/uvx 與 Node.js）；Compose 服務（Redis/Postgres/Mongo/MySQL）含 healthcheck 與 volume
-- GitHub Actions：測試、品質、文件部署、套件打包、Docker 推送（GHCR + buildx cache）、Release Drafter、自動標籤、祕密掃描、語義化 PR、pre-commit 自動更新
-    - pre-commit 同時掛載多個 git 階段（pre-commit、post-checkout、post-merge、post-rewrite）
-    - i18n 友善檢查（允許中文標點等 confusables）
-    - 文件列出可替代的環境管理（Rye、Conda）
-    - 相容舊式流程：可用 `uv pip` 匯出 `requirements.txt`
+1. 在 GitHub 上點擊 [使用此模板](https://github.com/Mai0313/lightning-hydra-template/generate)（或 clone 此倉庫）建立您的專案倉庫。
+2. 更新 `pyproject.toml`、`src/lightning_hydra_template/`、`configs/` 中的 `_target_` 路徑、`mkdocs.yml`、README 與工作流程中的套件與專案識別名稱。完整更名與初始化清單請見 [AGENTS.md](https://github.com/Mai0313/lightning-hydra-template/blob/main/AGENTS.md)。
+3. 以您自己的 `LightningDataModule`、`LightningModule` 與 Hydra 設定檔替換內建的 MNIST 範例。
 
-## 🚀 快速開始
+## 環境設定（`uv`）
 
-### 模板使用者（建立新專案）
+PyTorch wheel 透過互斥的 extra（`cu132` 與 `cpu`）選擇，請依您的機器環境執行對應指令：
 
-這是啟動新專案的推薦工作流程：
-
-1. **建立您的倉庫**：點擊 [使用此模板](https://github.com/Mai0313/repo_template/generate) 建立新倉庫
-
-2. **複製並設定**：
+- **NVIDIA GPU（Linux / Windows，CUDA 13.2）**：透過 `pytorch-cu132` 安裝，支援 CUDA 12.8+ GPU（包含 RTX 5090 / Blackwell `sm_120`），需搭配 NVIDIA 驅動 R580+（建議 R595+）。
 
     ```bash
-    git clone https://github.com/YOUR_USERNAME/your_new_project.git
-    cd your_new_project
-    make uv-install               # 安裝 uv（僅需一次）
-    uv sync                       # 安裝依賴
-    uvx pre-commit install        # 安裝 pre-commit git hooks
+    uv sync --extra cu132
     ```
 
-3. **重新命名專案**：
-
-    - 將 `src/repo_template/` 目錄重新命名為 `src/your_project_name/`
-    - 更新所有從 `repo_template` 到 `your_project_name` 的匯入
-    - 更新 `pyproject.toml` 中的專案詳情：
-        - 專案名稱、版本、描述、作者
-        - 首頁和倉庫 URL
-        - CLI 腳本名稱（如需要）
-    - 更新 `mkdocs.yml`：site_name、site_url、repo_name、repo_url、site_author
-    - 更新所有三個 README 檔案（保留徽章，僅更新 URL）
-    - 更新 `.github/CODEOWNERS` 為您的 GitHub 使用者名稱
-    - 更新 `docker/Dockerfile` 中的 Docker 標籤
-
-4. **驗證設定**：
+- **純 CPU（測試、CI、無 GPU 機器）**：
 
     ```bash
-    make fmt                      # 執行 pre-commit hooks
-    make test                     # 執行測試
-    uv run your_project_name      # 測試您的 CLI
+    uv sync --extra cpu
     ```
 
-## 🧩 範例 CLI
+> [!WARNING]
+> 使用 `uv run` 時務必加上 `--no-sync`（或 `--extra cu132` / `--extra cpu`），或先啟用 `.venv`。直接執行不帶 extra 的 `uv run` 會重新將 `.venv` 同步回 PyPI 預設套件，覆蓋已安裝的 PyTorch 版本。
 
-`pyproject.toml` 內提供 `repo_template` 與 `cli` 兩個入口點。目前示範回傳簡單 `Response` 模型，可依需求替換。
+## 執行訓練
+
+透過 `train` 指令啟動訓練，並可在命令列覆寫任何 Hydra 設定值：
 
 ```bash
-uv run repo_template
+# 預設執行（MNIST 範例）
+uv run --no-sync train
+
+# CPU 快速開發測試
+uv run --no-sync train trainer=cpu +trainer.fast_dev_run=true
+
+# GPU 訓練與自訂超參數
+uv run --no-sync train trainer=gpu trainer.max_epochs=20 model.optimizer.lr=1e-4
+
+# 使用實驗預設檔或除錯預設檔
+uv run --no-sync train experiment=example
+uv run --no-sync train debug=fdr
+
+# 從 checkpoint 接續訓練
+uv run --no-sync train ckpt_path=/path/to/last.ckpt
 ```
 
-## 🤝 貢獻
+## 執行評估
 
-開發環境、常用指令、本機服務、文件、CI 與發佈流程請見 [CONTRIBUTING.md](https://github.com/Mai0313/repo_template/blob/main/.github/CONTRIBUTING.md)。
+使用 `evaluate` 指令評估已訓練的 checkpoint：
 
-## 📄 授權
+```bash
+uv run --no-sync evaluate ckpt_path=/path/to/checkpoint.ckpt
+```
 
-MIT — 詳見 `LICENSE`。
+## 超參數搜尋
+
+可使用 Hydra multirun（`-m`）進行網格搜尋，或搭配內建的 Optuna 設定進行貝氏最佳化：
+
+```bash
+# Hydra multirun 網格搜尋
+uv run --no-sync train -m data.batch_size=32,64 model.optimizer.lr=0.001,0.0005
+
+# Optuna 超參數搜尋
+uv run --no-sync train -m hparams_search=mnist_optuna experiment=example
+```
+
+## 擴充至自訂任務
+
+物件偵測或 ONNX 匯出等新任務可直接套用現有目錄結構，無需重新組織：
+
+- **資料**：將自訂 `Dataset` 與變動大小標註用的 `collate_fn` 放在 `src/lightning_hydra_template/data/components/`，並於 `src/lightning_hydra_template/data/` 以 `LightningDataModule` 封裝。
+
+- **模型與匯出**：將純 `nn.Module` backbone 與 head 放在 `src/lightning_hydra_template/models/components/`，於 `src/lightning_hydra_template/models/` 的 `LightningModule` 內處理訓練、驗證、指標記錄（例如 `torchmetrics` 的 `MeanAveragePrecision`）與 ONNX 匯出（`torch.onnx.export` / `to_onnx`）。
+
+- **設定檔**：在 `configs/data/`、`configs/model/` 與 `configs/experiment/` 新增對應的 YAML 設定檔。
+
+- **選用套件**：視任務需求以 `uv` 安裝額外依賴，例如：
+
+    ```bash
+    uv add "torchmetrics[detection]" onnx onnxscript onnxruntime
+    ```
+
+## 貢獻
+
+開發環境、測試、程式碼檢查、文件、CI 與發佈流程請見 [CONTRIBUTING.md](https://github.com/Mai0313/lightning-hydra-template/blob/main/.github/CONTRIBUTING.md)。
+
+## 授權與致謝
+
+本專案採用 MIT 授權 — 詳見 [LICENSE](https://github.com/Mai0313/lightning-hydra-template/blob/main/LICENSE)。
+
+訓練架構、Hydra 設定佈局與 MNIST 範例改編自 [ashleve/lightning-hydra-template](https://github.com/ashleve/lightning-hydra-template)（`Copyright (c) 2021 ashleve`）。
