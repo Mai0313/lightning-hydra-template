@@ -157,6 +157,27 @@ class MNISTLitModule(LightningModule):
     def on_test_epoch_end(self) -> None:
         """Lightning hook called when a test epoch ends."""
 
+    def predict_step(
+        self,
+        batch: tuple[torch.Tensor, torch.Tensor] | torch.Tensor,
+        batch_idx: int,
+        dataloader_idx: int = 0,
+    ) -> dict[str, torch.Tensor]:
+        """Perform a single prediction step.
+
+        Args:
+            batch: Either a `(images, targets)` tuple or an unlabeled tensor of input images.
+            batch_idx: Index of the current batch.
+            dataloader_idx: Index of the current dataloader.
+
+        Returns:
+            Dictionary with `"logits"` and `"preds"` tensors.
+        """
+        x = batch if isinstance(batch, torch.Tensor) else batch[0]
+        logits = self.forward(x)
+        preds = torch.argmax(logits, dim=1)
+        return {"logits": logits, "preds": preds}
+
     def setup(self, stage: str) -> None:
         """Compile the underlying network when fitting with `compile=True`.
 

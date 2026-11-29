@@ -5,7 +5,7 @@ from typing import Any
 import torch
 from lightning import LightningDataModule
 from torchvision import transforms
-from torch.utils.data import Dataset, DataLoader, random_split, ConcatDataset
+from torch.utils.data import Dataset, DataLoader, ConcatDataset, random_split
 from torchvision.datasets import MNIST
 
 
@@ -149,6 +149,26 @@ class MNISTDataModule(LightningDataModule):
         """
         if self.data_test is None:
             msg = "MNISTDataModule.setup() must be called before test_dataloader()."
+            raise RuntimeError(msg)
+        return DataLoader(
+            dataset=self.data_test,
+            batch_size=self.batch_size_per_device,
+            num_workers=self.num_workers,
+            pin_memory=self.pin_memory,
+            shuffle=False,
+        )
+
+    def predict_dataloader(self) -> DataLoader[Any]:
+        """Create and return the prediction dataloader.
+
+        Returns:
+            The prediction `DataLoader`.
+
+        Raises:
+            RuntimeError: If called before `setup()`.
+        """
+        if self.data_test is None:
+            msg = "MNISTDataModule.setup() must be called before predict_dataloader()."
             raise RuntimeError(msg)
         return DataLoader(
             dataset=self.data_test,

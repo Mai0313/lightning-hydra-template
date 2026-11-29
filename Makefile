@@ -14,11 +14,11 @@ uv-install:  ## Install uv on your system
 	@echo 'export PATH="$$HOME/.local/bin:$$PATH"' >> ~/.bashrc
 	@echo 'Installed uv, please re-open your bash terminal or zsh terminal.'
 
-sync-cpu: ## Sync environment with CPU PyTorch
-	uv sync --extra cpu --all-groups
+sync-cpu: ## Sync environment with CPU PyTorch and ONNX
+	uv sync --extra cpu --extra onnx --all-groups
 
-sync-cuda: ## Sync environment with CUDA 13.2 PyTorch
-	uv sync --extra cu132 --all-groups
+sync-cuda: ## Sync environment with CUDA 13.2 PyTorch and ONNX
+	uv sync --extra cu132 --extra onnx --all-groups
 
 fmt: ## Run pre-commit hooks
 	uvx pre-commit run -a

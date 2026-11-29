@@ -55,7 +55,7 @@ jobs:
       - name: Install dependencies
         run: |
           uv python pin ${{ matrix.python-version }}
-          uv sync --extra cpu --group test
+          uv sync --extra cpu --extra onnx --group test
 
       - name: Check for tests
         id: check_tests

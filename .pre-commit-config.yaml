@@ -130,7 +130,7 @@ repos:
         language: system
         pass_filenames: false
         types_or: [python, pyi]
-        entry: uv run --isolated --frozen --extra cpu --all-groups ty check --error-on-warning
+        entry: uv run --isolated --frozen --extra cpu --extra onnx --all-groups ty check --error-on-warning
 
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.30.0

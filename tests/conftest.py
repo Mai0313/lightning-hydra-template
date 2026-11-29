@@ -122,6 +122,46 @@ def cfg_eval_global(synthetic_mnist_dir: Path) -> DictConfig:
     return cfg
 
 
+@pytest.fixture(scope="package")
+def cfg_predict_global(synthetic_mnist_dir: Path) -> DictConfig:
+    """Compose a default offline Hydra prediction config for tests."""
+    with initialize(config_path="../configs"):
+        cfg = compose(
+            config_name="predict.yaml", return_hydra_config=True, overrides=["ckpt_path=."]
+        )
+
+        with open_dict(cfg):
+            cfg.paths.root_dir = str(rootutils.find_root(indicator=".project-root"))
+            cfg.paths.data_dir = str(synthetic_mnist_dir)
+            cfg.data.train_val_test_split = [128, 32, 32]
+            cfg.data.batch_size = 32
+            cfg.trainer.accelerator = "cpu"
+            cfg.trainer.devices = 1
+            cfg.data.num_workers = 0
+            cfg.data.pin_memory = False
+            cfg.extras.print_config = False
+            cfg.extras.enforce_tags = False
+            cfg.logger = None
+
+    return cfg
+
+
+@pytest.fixture(scope="package")
+def cfg_export_global() -> DictConfig:
+    """Compose a default offline Hydra ONNX export config for tests."""
+    with initialize(config_path="../configs"):
+        cfg = compose(
+            config_name="export.yaml", return_hydra_config=True, overrides=["ckpt_path=."]
+        )
+
+        with open_dict(cfg):
+            cfg.paths.root_dir = str(rootutils.find_root(indicator=".project-root"))
+            cfg.extras.print_config = False
+            cfg.extras.enforce_tags = False
+
+    return cfg
+
+
 @pytest.fixture
 def cfg_train(cfg_train_global: DictConfig, tmp_path: Path) -> Iterator[DictConfig]:
     """Provide an isolated training config writing outputs and logs into tmp_path."""
@@ -146,6 +186,38 @@ def cfg_eval(cfg_eval_global: DictConfig, tmp_path: Path) -> Iterator[DictConfig
     with open_dict(cfg):
         cfg.paths.output_dir = str(tmp_path)
         cfg.paths.log_dir = str(tmp_path)
+
+    yield cfg
+
+    GlobalHydra.instance().clear()
+
+
+@pytest.fixture
+def cfg_predict(cfg_predict_global: DictConfig, tmp_path: Path) -> Iterator[DictConfig]:
+    """Provide an isolated prediction config writing outputs and logs into tmp_path."""
+    cfg = cfg_predict_global.copy()
+    assert isinstance(cfg, DictConfig)
+
+    with open_dict(cfg):
+        cfg.paths.output_dir = str(tmp_path)
+        cfg.paths.log_dir = str(tmp_path)
+        cfg.output_path = str(tmp_path / "predictions.pt")
+
+    yield cfg
+
+    GlobalHydra.instance().clear()
+
+
+@pytest.fixture
+def cfg_export(cfg_export_global: DictConfig, tmp_path: Path) -> Iterator[DictConfig]:
+    """Provide an isolated ONNX export config writing outputs and logs into tmp_path."""
+    cfg = cfg_export_global.copy()
+    assert isinstance(cfg, DictConfig)
+
+    with open_dict(cfg):
+        cfg.paths.output_dir = str(tmp_path)
+        cfg.paths.log_dir = str(tmp_path)
+        cfg.output_path = str(tmp_path / "model.onnx")
 
     yield cfg
 

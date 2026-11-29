@@ -90,6 +90,8 @@ Repository = "https://github.com/Mai0313/lightning-hydra-template"
 [project.scripts]
 train = "lightning_hydra_template.train:main"
 evaluate = "lightning_hydra_template.eval:main"
+predict = "lightning_hydra_template.predict:main"
+export = "lightning_hydra_template.export:main"
 
 [project.optional-dependencies]
 cpu = [
@@ -99,6 +101,11 @@ cpu = [
 cu132 = [
     "torch>=2.15.0",
     "torchvision>=0.29.2",
+]
+onnx = [
+    "onnx>=1.20.0",
+    "onnxruntime>=1.20.0",
+    "onnxscript>=0.7.0",
 ]
 
 [dependency-groups]
@@ -185,6 +192,8 @@ exclude = [
 [tool.poe.tasks]
 train = "uv run --no-sync train"
 evaluate = "uv run --no-sync evaluate"
+predict = "uv run --no-sync predict"
+export = "uv run --no-sync export"
 
 # Documentation
 docs_gen = "make gen-docs"
