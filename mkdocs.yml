@@ -28,6 +28,8 @@ nav:
               - rich_utils: Reference/lightning_hydra_template/utils/rich_utils.md
               - utils: Reference/lightning_hydra_template/utils/utils.md
           - eval: Reference/lightning_hydra_template/eval.md
+          - export: Reference/lightning_hydra_template/export.md
+          - predict: Reference/lightning_hydra_template/predict.md
           - train: Reference/lightning_hydra_template/train.md
   - Scripts:
       - gen_docs: Scripts/gen_docs.md
