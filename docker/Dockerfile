@@ -3,7 +3,7 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 COPY --from=ghcr.io/astral-sh/ty:latest /ty /bin/
 
 LABEL maintainer="Wei Lee <mai@mai0313.com>" \
-    org.label-schema.name="repo_template" \
+    org.label-schema.name="lightning-hydra-template" \
     org.label-schema.vendor="Wei Lee" \
     org.label-schema.schema-version="1.0" \
     com.centurylinklabs.watchtower.stop-signal="SIGINT"
@@ -11,6 +11,7 @@ LABEL maintainer="Wei Lee <mai@mai0313.com>" \
 ########################################################################################
 
 FROM builder AS prod
+ARG PYTORCH_EXTRA=cpu
 WORKDIR /app
 
 # Pin the project venv to a real in-image path. With `[tool.uv] preview = true` uv stores the
@@ -27,20 +28,19 @@ ENV UV_PROJECT_ENVIRONMENT=/app/.venv
 
 COPY pyproject.toml uv.lock ./
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --no-dev --frozen --no-install-project
+    uv sync --no-dev --frozen --no-install-project --extra ${PYTORCH_EXTRA}
 
 COPY . .
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --no-dev --frozen
+    uv sync --no-dev --frozen --extra ${PYTORCH_EXTRA}
 
 # Run as a non-root user so bind-mounted data/ files are not root-owned on the host.
 # The build stays root: apt needs it, and a root-owned venv the app cannot write is safer than an app-owned writable one.
 RUN groupadd --gid 1000 app \
     && useradd --create-home --uid 1000 --gid 1000 app
 
-# If your app writes to a directory at runtime, pre-create it before USER. Example:
-# RUN mkdir --parents /app/data && chown app:app /app/data
-# Chown only such directories, never /app as a whole (`COPY --chown`, `chown -R app /app`). For a permission error at runtime, check the process runs as UID 1000, then move whatever writes outside those directories, /tmp or /home/app.
+# Pre-create writable runtime directories before switching to the non-root user.
+RUN mkdir --parents /app/data /app/logs && chown app:app /app/data /app/logs
 
 # UV_NO_SYNC keeps `uv run` from syncing the root-owned venv at startup; PYTHONDONTWRITEBYTECODE keeps __pycache__ out of the read-only /app.
 ENV PYTHONDONTWRITEBYTECODE=1 UV_NO_SYNC=1

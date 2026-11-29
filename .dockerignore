@@ -216,5 +216,8 @@ __marimo__/
 .streamlit/secrets.toml
 
 /data/
+/logs/
+configs/local/*
+!configs/local/.gitkeep
 docker-compose.override.yaml
 /.github/reports/

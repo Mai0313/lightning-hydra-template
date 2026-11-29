@@ -60,26 +60,46 @@ omit = ["*/__init__.py"]
 # ================== #
 
 [project]
-name = "repo_template"
+name = "lightning-hydra-template"
 version = "0.1.0"
-description = "Repository template for Python projects"
+description = "PyTorch Lightning + Hydra project template managed with uv"
 authors = [
     { name = "Wei", email = "mai@mai0313.com" },
 ]
 dependencies = [
-    "pydantic",
+    "hydra-colorlog>=1.4.0rc3",
+    "hydra-core>=1.4.0rc3",
+    "hydra-optuna-sweeper>=1.4.0rc3",
+    "lightning>=2.6.0",
+    "optuna>=4.9.0",
+    "rich>=14.0.0",
+    "rootutils>=1.0.7",
+    "tensorboard>=2.20.0",
+    "torch>=2.15.0",
+    "torchmetrics>=1.9.0",
+    "torchvision>=0.29.2",
 ]
 readme = "README.md"
 requires-python = ">= 3.12"
 license = { text = "MIT" }
 
 [project.urls]
-Homepage = "https://mai0313.github.io/repo_template"
-Repository = "https://github.com/Mai0313/repo_template"
+Homepage = "https://mai0313.github.io/lightning-hydra-template/"
+Repository = "https://github.com/Mai0313/lightning-hydra-template"
 
 [project.scripts]
-cli = "repo_template.cli:main"
-repo_template = "repo_template.cli:main"
+train = "lightning_hydra_template.train:main"
+evaluate = "lightning_hydra_template.eval:main"
+
+[project.optional-dependencies]
+cpu = [
+    "torch>=2.15.0",
+    "torchvision>=0.29.2",
+]
+cu132 = [
+    "torch>=2.15.0",
+    "torchvision>=0.29.2",
+]
 
 [dependency-groups]
 dev = [
@@ -88,6 +108,7 @@ dev = [
     "notebook",
     "poethepoet",
     "pre-commit",
+    "ty",
 ]
 test = [
     "genbadge[all]",
@@ -103,6 +124,7 @@ docs = [
     "markdown-exec[ansi]",
     "mkdocs-autorefs",
     "mkdocstrings[python]",
+    "pydantic",
     "rich",
     "ruff",
     "tabulate",
@@ -118,19 +140,21 @@ allow-direct-references = true
 
 [tool.hatch.build]
 include = [
-    "src/repo_template"
+    "src/lightning_hydra_template"
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/repo_template"]
+packages = ["src/lightning_hydra_template"]
 
 [tool.hatch.build.targets.sdist]
 # Basically everything except hidden files/directories (such as .github, .devcontainers, .python-version, etc)
 include = [
+    "/.project-root",
     "/*.toml",
     "/*.json",
     "/*.lock",
     "/*.md",
+    "/configs/*",
     "/noxfile.py",
     "bin/*",
     "examples/*",
@@ -159,14 +183,13 @@ exclude = [
 ]
 
 [tool.poe.tasks]
-cli = "python ./src/repo_template/cli.py"
-api = "python ./src/repo_template/cli.py"
-main = "python ./src/repo_template/cli.py"
+train = "uv run --no-sync train"
+evaluate = "uv run --no-sync evaluate"
 
 # Documentation
 docs_gen = "make gen-docs"
-docs_deploy = "zensical build"
-docs_run = "zensical serve"
+docs_deploy = "uv run --no-sync zensical build"
+docs_run = "uv run --no-sync zensical serve"
 gen = ["docs_gen", "docs_deploy"]
 docs = ["docs_gen", "docs_run"]
 
@@ -186,6 +209,12 @@ system-certs = false
 offline = false
 prerelease = "if-necessary"
 preview-features = true
+conflicts = [
+    [
+        { extra = "cpu" },
+        { extra = "cu132" },
+    ],
+]
 
 # https://docs.astral.sh/uv/reference/settings/#index
 [[tool.uv.index]]
@@ -193,9 +222,25 @@ name = "default"
 url = "https://pypi.org/simple"
 default = true
 
-# [[tool.uv.index]]
-# name = "pytorch"
-# url = "https://download.pytorch.org/whl/cu118"
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu132"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu132", extra = "cu132", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+]
+torchvision = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu132", extra = "cu132", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+]
 
 [tool.uv.pip]
 universal = true
@@ -454,7 +499,7 @@ skip-magic-trailing-comma = true
 # For more info:
 # https://docs.pydantic.dev/logfire/api/logfire/#logfire.configure
 [tool.logfire]
-service_name = "repo_template"
+service_name = "lightning-hydra-template"
 trace_sample_rate = 1.0
 console_colors = "auto"
 console_span_style = "show-parents"

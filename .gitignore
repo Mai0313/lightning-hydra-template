@@ -217,4 +217,10 @@ __marimo__/
 
 /data/
 /docs/
+/logs/
+outputs/
+multirun/
+*.ckpt
+configs/local/*
+!configs/local/.gitkeep
 TODO.md

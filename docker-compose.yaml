@@ -8,7 +8,7 @@ services:
   #   command:
   #     - uv
   #     - run
-  #     - repo_template
+  #     - train
   #   environment:
   #     UV_NO_DEV: 1
   #     UV_FROZEN: 1
