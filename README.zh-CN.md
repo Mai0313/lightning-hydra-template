@@ -35,6 +35,14 @@ PyTorch wheel 通过互斥的 extra（`cu132` 与 `cpu`）选择，请按您的�
     uv sync --extra cpu
     ```
 
+- **ONNX 导出与验证（可选）**：附加 `--extra onnx` 以一并安装 `onnx`、`onnxscript` 与 `onnxruntime`：
+
+    ```bash
+    uv sync --extra cu132 --extra onnx
+    # 或纯 CPU 环境：
+    uv sync --extra cpu --extra onnx
+    ```
+
 > [!WARNING]
 > 使用 `uv run` 时务必加上 `--no-sync`（或 `--extra cu132` / `--extra cpu`），或先激活 `.venv`。直接运行不带 extra 的 `uv run` 会重新将 `.venv` 同步回 PyPI 默认包，覆盖已安装的 PyTorch 版本。
 
@@ -68,6 +76,30 @@ uv run --no-sync train ckpt_path=/path/to/last.ckpt
 uv run --no-sync evaluate ckpt_path=/path/to/checkpoint.ckpt
 ```
 
+## 运行推理
+
+使用 `predict` 命令对已训练的 checkpoint 运行批量推理：
+
+```bash
+uv run --no-sync predict ckpt_path=/path/to/checkpoint.ckpt
+```
+
+默认会将预测结果保存到 Hydra 输出目录下的 `predictions.pt`；可覆盖 `output_path=/path/to/out.pt` 指定保存路径，或设为 `output_path=null` 跳过写入磁盘。
+
+## ONNX 与 TensorRT 导出
+
+将已训练的 checkpoint 导出为支持动态 batch size 的 ONNX 模型，并自动通过 `onnxruntime` 进行数值一致性校验（需安装 `--extra onnx`）：
+
+```bash
+uv run --no-sync export ckpt_path=/path/to/checkpoint.ckpt
+```
+
+TensorRT engine 绑定目标机器的硬件与驱动版本，因此 `.onnx` 是可移植的导出产物；请在目标 NVIDIA 机器（例如 Windows RTX 5090 主机）上使用 `trtexec` 构建 engine：
+
+```bash
+trtexec --onnx=model.onnx --saveEngine=model.engine --fp16
+```
+
 ## 超参数搜索
 
 可使用 Hydra multirun（`-m`）进行网格搜索，或配合内置的 Optuna 配置进行贝叶斯优化：
@@ -82,18 +114,18 @@ uv run --no-sync train -m hparams_search=mnist_optuna experiment=example
 
 ## 扩展至自定义任务
 
-目标检测或 ONNX 导出等新任务可直接融入现有目录结构，无需重新组织：
+目标检测等新任务可直接融入现有目录结构，无需重新组织：
 
-- **数据**：将自定义 `Dataset` 与可变尺寸标注用的 `collate_fn` 放在 `src/lightning_hydra_template/data/components/`，并在 `src/lightning_hydra_template/data/` 中用 `LightningDataModule` 封装。
+- **数据**：将自定义 `Dataset` 与可变尺寸标注用的 `collate_fn` 放在 `src/lightning_hydra_template/data/components/`，并在 `src/lightning_hydra_template/data/` 中用 `LightningDataModule` 封装（包含供 `predict` 使用的 `predict_dataloader`）。
 
-- **模型与导出**：将纯 `nn.Module` backbone 与 head 放在 `src/lightning_hydra_template/models/components/`，在 `src/lightning_hydra_template/models/` 的 `LightningModule` 内处理训练、验证、指标记录（例如 `torchmetrics` 的 `MeanAveragePrecision`）与 ONNX 导出（`torch.onnx.export` / `to_onnx`）。
+- **模型与导出**：将纯 `nn.Module` backbone 与 head 放在 `src/lightning_hydra_template/models/components/`，使 `export` 可直接追踪导出；在 `src/lightning_hydra_template/models/` 的 `LightningModule` 内实现训练、验证、`predict_step` 与指标记录（例如 `torchmetrics` 的 `MeanAveragePrecision`）。
 
 - **配置文件**：在 `configs/data/`、`configs/model/` 与 `configs/experiment/` 添加对应的 YAML 配置文件。
 
 - **可选依赖**：按任务需求用 `uv` 安装额外依赖，例如：
 
     ```bash
-    uv add "torchmetrics[detection]" onnx onnxscript onnxruntime
+    uv add "torchmetrics[detection]"
     ```
 
 ## 贡献

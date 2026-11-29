@@ -35,6 +35,14 @@ PyTorch wheels are selected via mutually exclusive extras (`cu132` and `cpu`). C
     uv sync --extra cpu
     ```
 
+- **ONNX export & verification (optional)**: append `--extra onnx` to install `onnx`, `onnxscript`, and `onnxruntime` alongside your chosen PyTorch wheel variant:
+
+    ```bash
+    uv sync --extra cu132 --extra onnx
+    # or for CPU-only:
+    uv sync --extra cpu --extra onnx
+    ```
+
 > [!WARNING]
 > Always pass `--no-sync` (or `--extra cu132` / `--extra cpu`) to `uv run`, or activate `.venv` first. Running plain `uv run` without an extra re-syncs `.venv` against PyPI defaults and removes the selected PyTorch wheel variant.
 
@@ -68,6 +76,30 @@ Evaluate a trained checkpoint with the `evaluate` entry point:
 uv run --no-sync evaluate ckpt_path=/path/to/checkpoint.ckpt
 ```
 
+## Prediction
+
+Run batch inference on a trained checkpoint with the `predict` entry point:
+
+```bash
+uv run --no-sync predict ckpt_path=/path/to/checkpoint.ckpt
+```
+
+By default, predictions are saved to `predictions.pt` in the Hydra output directory; override `output_path=/path/to/out.pt` to choose a destination or `output_path=null` to skip writing to disk.
+
+## ONNX & TensorRT Export
+
+Export a trained checkpoint to ONNX with dynamic batch size and an automatic `onnxruntime` numerical parity check (requires `--extra onnx`):
+
+```bash
+uv run --no-sync export ckpt_path=/path/to/checkpoint.ckpt
+```
+
+TensorRT engines are hardware- and driver-specific, so `.onnx` is the portable export artifact; build the engine on the target NVIDIA machine (for example, a Windows RTX 5090 host) with `trtexec`:
+
+```bash
+trtexec --onnx=model.onnx --saveEngine=model.engine --fp16
+```
+
 ## Hyperparameter Search
 
 Run grid sweeps with Hydra multirun (`-m`) or Bayesian optimization with the bundled Optuna sweeper config:
@@ -82,18 +114,18 @@ uv run --no-sync train -m hparams_search=mnist_optuna experiment=example
 
 ## Extending to Custom Tasks
 
-New tasks such as object detection or ONNX export fit into the existing layout without restructuring:
+New tasks such as object detection fit into the existing layout without restructuring:
 
-- **Data**: put custom `Dataset` classes and variable-size target `collate_fn` helpers under `src/lightning_hydra_template/data/components/`, wrapped by a `LightningDataModule` in `src/lightning_hydra_template/data/`.
+- **Data**: put custom `Dataset` classes and variable-size target `collate_fn` helpers under `src/lightning_hydra_template/data/components/`, wrapped by a `LightningDataModule` in `src/lightning_hydra_template/data/` (including `predict_dataloader` for `predict`).
 
-- **Models & export**: keep pure `nn.Module` backbones and heads in `src/lightning_hydra_template/models/components/`, and wrap training, validation, metrics (such as `torchmetrics`'s `MeanAveragePrecision`), and ONNX export (`torch.onnx.export` / `to_onnx`) inside a `LightningModule` in `src/lightning_hydra_template/models/`.
+- **Models & export**: keep pure `nn.Module` backbones and heads in `src/lightning_hydra_template/models/components/` so `export` can trace them directly, and implement training, validation, `predict_step`, and metrics (such as `torchmetrics`'s `MeanAveragePrecision`) inside a `LightningModule` in `src/lightning_hydra_template/models/`.
 
 - **Configs**: add matching YAML files under `configs/data/`, `configs/model/`, and `configs/experiment/`.
 
 - **Optional dependencies**: add task-specific packages with `uv`, for example:
 
     ```bash
-    uv add "torchmetrics[detection]" onnx onnxscript onnxruntime
+    uv add "torchmetrics[detection]"
     ```
 
 ## Contributing

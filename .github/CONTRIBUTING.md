@@ -51,7 +51,7 @@ Please include:
 
 ## Development Setup
 
-This project uses [`uv`](https://docs.astral.sh/uv/) for Python and dependency management, with mutually exclusive `cpu` and `cu132` extras for PyTorch wheels.
+This project uses [`uv`](https://docs.astral.sh/uv/) for Python and dependency management, with mutually exclusive `cpu` and `cu132` extras for PyTorch wheels plus an optional `onnx` extra for ONNX export and verification.
 
 ```bash
 # Install uv (one-time setup)
@@ -61,9 +61,9 @@ make uv-install
 git clone https://github.com/<your-username>/lightning-hydra-template.git
 cd lightning-hydra-template
 
-# Install all dependency groups with CPU PyTorch wheels (or use --extra cu132 on CUDA GPUs)
-uv sync --extra cpu --all-groups
-# uv sync --extra cu132 --all-groups
+# Install all dependency groups with CPU PyTorch wheels and ONNX export support (or use --extra cu132 on CUDA GPUs)
+uv sync --extra cpu --extra onnx --all-groups
+# uv sync --extra cu132 --extra onnx --all-groups
 
 # Install pre-commit hooks
 uvx pre-commit install
@@ -107,6 +107,7 @@ docker compose up -d app
 ## Testing
 
 - Tests are written with **pytest** and live under `tests/`.
+- Sync with `--extra cpu --extra onnx --all-groups` (or `--extra cu132 --extra onnx --all-groups`) to run the full test suite including ONNX export tests.
 - Coverage is enforced at **80%** minimum; new code should not lower the project's coverage.
 - Use `pytest-xdist` for parallel execution where helpful.
 
@@ -211,7 +212,7 @@ UV_PUBLISH_TOKEN=... uv publish
 ## Coding Standards
 
 - **Formatting and linting**: handled by `ruff` (configured in `pyproject.toml`)
-- **Typing**: `ty` with strict rules, running against the project environment via `uv run --isolated --frozen --extra cpu --all-groups ty check` in pre-commit so first-party imports resolve; new code should be type-annotated
+- **Typing**: `ty` with strict rules, running against the project environment via `uv run --isolated --frozen --extra cpu --extra onnx --all-groups ty check` in pre-commit so first-party and optional ONNX imports resolve; new code should be type-annotated
 - **Spelling**: enforced by `codespell` via pre-commit
 - **Notebooks**: stripped of outputs by `nbstripout`
 
